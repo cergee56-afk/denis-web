@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://denis.cergee56.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Вход · DENIS</title>
+  <link rel="stylesheet" href="./denis.css?v=4aacb071b970">
+  <script defer src="./denis.js?v=81c89ccf4049"></script>
+</head>
+<body data-page="login">
+  <main class="welcome">
+    <div class="wordmark"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>DENIS</div>
+    <div class="sheet">
+      <svg viewBox="0 0 408 116" width="408" height="116" aria-hidden="true">
+        <path d="M0 26H408 M0 62H408 M0 98H408" stroke="#fff" opacity=".14" stroke-dasharray="3 5"/>
+        <path d="M0 92 42 79 82 88 122 58 166 75 207 48 246 62 291 36 328 46 372 17 408 27V116H0Z" fill="#abc68b" opacity=".17"/>
+        <path d="M0 92 42 79 82 88 122 58 166 75 207 48 246 62 291 36 328 46 372 17 408 27" fill="none" stroke="#e9f1d9" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="372" cy="17" r="6" fill="#ffcf71" stroke="#354d36" stroke-width="3"/>
+      </svg>
+      <div class="entry">
+        <h1>Финансы маркетплейсов</h1>
+        <p>Введите разрешённый адрес на следующем шаге. Код для входа придёт на почту.</p>
+        <button id="sign-in" type="button" disabled>Войти по коду из письма</button>
+        <p id="login-status" role="status"></p>
+        <noscript>Для входа нужен JavaScript.</noscript>
+      </div>
+    </div>
+    <div class="providers">Ozon <span>·</span> Wildberries <span>·</span> Яндекс Маркет</div>
+  </main>
+  <template id="report-template">
+<header class="top"><div class="frame bar">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>DENIS</a>
+  <h1 class="module-title">Финансы маркетплейсов</h1>
+  <a class="settings-link" href="/auth/settings" aria-label="Настройки" title="Настройки">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M10 3h4l.55 2.5a7 7 0 0 1 1.8 1.03l2.45-.77 2 3.48-1.88 1.73a7 7 0 0 1 0 2.06l1.88 1.73-2 3.48-2.45-.77a7 7 0 0 1-1.8 1.03L14 21h-4l-.55-2.5a7 7 0 0 1-1.8-1.03l-2.45.77-2-3.48 1.88-1.73a7 7 0 0 1 0-2.06L3.2 9.24l2-3.48 2.45.77a7 7 0 0 1 1.8-1.03z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </a>
+<button type="button" class="secondary" id="sign-out">Выйти</button>
+</div></header>
+
+<main class="frame">
+  <section class="panel filters" aria-label="Период и кабинет">
+    <form id="filters">
+      <fieldset class="switch-field"><legend>Период</legend>
+        <div class="segmented">
+          <label><input type="radio" name="period" value="day" checked><span>День</span></label>
+          <label><input type="radio" name="period" value="month"><span>Месяц</span></label>
+          <label><input type="radio" name="period" value="year"><span>Год</span></label>
+        </div>
+      </fieldset>
+      <label id="for-day"><span>Дата</span><input type="date" name="day" min="2022-01-01" required></label>
+      <label id="for-month" hidden><span>Месяц</span><input type="month" name="month" min="2022-01" disabled required></label>
+      <label id="for-year" hidden><span>Год</span><select name="year" required disabled></select></label>
+      <div class="account-picker">
+        <span class="field-label" id="picker-label">Кабинеты и юрлица</span>
+        <details id="account-picker">
+          <summary aria-labelledby="picker-label picker-value picker-markets"><span class="market-icons" id="picker-markets"></span><span id="picker-value">Загрузка…</span></summary>
+          <div class="picker-menu">
+            <label class="picker-option picker-all"><input type="checkbox" id="choose-all" disabled><span>Все кабинеты</span></label>
+            <div class="picker-groups" id="picker-groups"></div>
+          </div>
+        </details>
+      </div>
+      <button id="submit-report" type="submit" disabled>Показать отчёт</button>
+    </form>
+  </section>
+  <section class="panel state" id="report-state" aria-live="polite">
+    <p id="report-status">Загружаем настройки кабинетов…</p>
+    <a class="secondary" id="first-connection" href="/auth/settings#connections" hidden>Подключить кабинет</a>
+    <progress id="report-progress" max="1" value="0" aria-label="Загрузка отчёта" hidden></progress>
+  </section>
+  <section id="report" hidden aria-labelledby="report-title">
+    <header class="report-header">
+      <div class="report-context">
+        <span class="market-icons" id="report-markets"></span><h2 id="report-title"></h2>
+        <div class="scheme-tags" id="scheme-tags" role="group" aria-label="Кабинеты и схемы продаж" hidden></div>
+        <span id="report-account-count" hidden></span>
+      </div>
+      <label id="currency-control" hidden><span>Валюта</span><select id="currency"></select></label>
+    </header>
+    <div id="scheme-shared" class="scheme-shared" hidden>
+      <label title="Учитывать доли выбранных схем. Остаток входит в общий итог кабинета.">
+        <input type="checkbox" id="include-shared" checked><span id="scheme-shared-value">Операции без схемы</span>
+      </label>
+      <details>
+        <summary>Распределение</summary>
+        <div id="shared-breakdown"></div>
+      </details>
+    </div>
+    <p id="scheme-empty" class="panel state" role="status" hidden>Выбери операции, чтобы показать отчёт.</p>
+    <div id="report-details">
+    <div class="metrics" id="metrics" aria-label="Итоги за период"></div>
+    <section class="panel trend" id="trend" aria-labelledby="trend-title" hidden>
+      <header class="trend-head">
+        <h2 id="trend-title">Динамика</h2>
+        <div class="trend-switch" role="group" aria-label="Показатель графика">
+          <button type="button" data-metric="net" aria-pressed="true">Начисления</button>
+          <button type="button" data-metric="sales" aria-pressed="false">Продажи</button>
+          <button type="button" data-metric="expenses" aria-pressed="false">Расходы</button>
+          <button type="button" data-metric="roi" aria-pressed="false">ROI</button>
+        </div>
+        <p id="trend-readout" class="trend-readout"></p>
+      </header>
+      <div class="trend-layout">
+        <div class="trend-axis" id="trend-axis" aria-hidden="true"></div>
+        <div class="trend-track">
+          <div class="trend-grid" id="trend-grid" aria-hidden="true"></div>
+          <div class="trend-bars" id="trend-bars"></div>
+        </div>
+        <div class="trend-labels" id="trend-labels" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="panel ledger" aria-labelledby="ledger-title">
+      <header><h2 id="ledger-title">Начисления по датам</h2><p id="ledger-note"></p></header>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="ledger-title">
+        <table>
+          <thead><tr>
+            <th scope="col" id="time-column">Дата</th>
+            <th scope="col" title="Продажи после возвратов">Продажи</th>
+            <th scope="col">Возвраты</th>
+            <th scope="col">Комиссия</th>
+            <th scope="col" title="Услуги и прочие начисления и удержания">Прочее</th>
+            <th scope="col" title="Чистое начисление до себестоимости">Начислено</th>
+          </tr></thead>
+          <tbody id="ledger-rows"></tbody>
+          <tfoot id="ledger-total"></tfoot>
+        </table>
+      </div>
+    </section>
+    <section class="panel ledger" id="account-breakdown" aria-labelledby="account-breakdown-title" hidden>
+      <header><h2 id="account-breakdown-title">По кабинетам</h2></header>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="account-breakdown-title">
+        <table>
+          <thead><tr>
+            <th scope="col">Юрлицо / ИП</th>
+            <th scope="col">Площадка</th>
+            <th scope="col" title="Продажи после возвратов">Продажи</th>
+            <th scope="col">Возвраты</th>
+            <th scope="col" title="Расходы и корректировки">Расходы</th>
+            <th scope="col" title="Чистое начисление до себестоимости">Начислено</th>
+          </tr></thead>
+          <tbody id="account-breakdown-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <p id="source-note" class="source-note"></p>
+    <details class="panel ledger costs" id="cost-panel" aria-labelledby="cost-title">
+      <summary class="cost-summary">
+        <h2><span id="cost-title">Себестоимость</span><span id="cost-count" aria-live="polite"></span></h2>
+      </summary>
+      <div class="cost-content">
+        <div class="cost-metrics" id="cost-metrics"></div>
+        <p id="cost-availability" class="cost-note" aria-live="polite"></p>
+        <div id="cost-excel" class="cost-excel" hidden>
+          <div class="cost-excel-actions">
+            <a id="cost-excel-download" class="secondary" hidden>Скачать Excel без себестоимости</a>
+            <button type="button" class="secondary" id="cost-excel-upload">Загрузить Excel</button>
+            <input id="cost-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          </div>
+          <p class="cost-note">В Excel заполни столбец «Себестоимость за единицу». Даты уже подставлены, при необходимости их можно изменить.</p>
+          <p id="cost-excel-status" class="feedback" role="status"></p>
+          <div id="cost-excel-preview" class="cost-excel-preview" hidden>
+            <p id="cost-excel-summary" class="cost-note" role="status"></p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Цены из Excel">
+              <table>
+                <thead><tr><th scope="col">Строка</th><th scope="col">Товар · SKU</th><th scope="col">Кабинет</th><th scope="col">Действует с</th><th scope="col">Цена за ед.</th></tr></thead>
+                <tbody id="cost-excel-rows"></tbody>
+              </table>
+            </div>
+            <div class="cost-excel-actions">
+              <button type="button" id="cost-excel-apply">Применить цены</button>
+              <button type="button" class="secondary" id="cost-excel-cancel">Отменить</button>
+            </div>
+          </div>
+        </div>
+        <form id="cost-form" method="post" hidden>
+          <div class="cost-toolbar">
+            <label><span>Цена действует с</span><input type="date" name="effectiveFrom" min="2022-01-01" required></label>
+            <label><span>Найти товар</span><input type="search" name="search" placeholder="Название, артикул или SKU"></label>
+            <label class="cost-toggle"><input type="checkbox" name="missingOnly" checked><span>Только без цены</span></label>
+            <button type="submit" disabled>Сохранить цены</button>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Товары и себестоимость">
+            <table class="cost-table">
+              <thead><tr><th scope="col">Товар</th><th scope="col">Кабинет</th><th scope="col">Продано</th><th scope="col">Возвращено</th><th scope="col">Без цены с</th><th scope="col">Текущая цена</th><th scope="col">Ввести цену за ед.</th></tr></thead>
+              <tbody id="cost-items"></tbody>
+            </table>
+          </div>
+          <p id="cost-status" class="feedback" aria-live="polite"></p>
+        </form>
+      </div>
+    </details>
+    </div>
+  </section>
+</main>
+</template>
+</body>
+</html>
